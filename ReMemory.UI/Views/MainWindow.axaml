@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ReMemory.UI.ViewModels"
+        xmlns:views="using:ReMemory.UI.Views"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="400"
+        x:Class="ReMemory.UI.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Width="800"
+        Height="400"
+        Icon="/Assets/rememory-logo.png"
+        CanResize="False"
+        SystemDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        ShowInTaskbar="False"
+        Title="ReMemory.UI"
+        PointerPressed="InputElement_OnPointerPressed">
+    
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+    
+    <Border
+        Classes="window">
+        <views:SearchView x:Name="SearchView" DataContext="{Binding Search}" />
+    </Border>
+</Window>

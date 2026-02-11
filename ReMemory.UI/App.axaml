@@ -1,0 +1,45 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ReMemory.UI.App"
+             xmlns:res="ReMemory.UI.Resources"
+             xmlns:local="using:ReMemory.UI"
+             RequestedThemeVariant="Default">
+             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+
+    <Application.DataTemplates>
+        <local:ViewLocator/>
+    </Application.DataTemplates>
+             
+     <Application.Resources>
+         <ResourceDictionary>
+             <ResourceDictionary.MergedDictionaries>
+                 <ResourceInclude Source="Resources/DefaultResources.axaml" /> 
+                 <ResourceInclude Source="Resources/Icons.axaml" /> 
+             </ResourceDictionary.MergedDictionaries>
+         </ResourceDictionary>
+     </Application.Resources>
+             
+     <Application.Styles>
+         <StyleInclude Source="Resources/DefaultStyles.axaml"/>
+     </Application.Styles>
+
+     <TrayIcon.Icons>
+         <TrayIcons>
+             <TrayIcon Icon="/Assets/rememory-logo.png" 
+                       ToolTipText="Avalonia Tray Icon ToolTip"
+                       Clicked="OnTrayOpenClicked">
+                 <TrayIcon.Menu>
+                     <NativeMenu>
+                         <NativeMenuItem Header="Open" Click="OnTrayOpenClicked"/>
+                         <NativeMenuItemSeparator />
+                         <NativeMenuItem Header="Exit" Click="OnTrayExitClicked" />
+                     </NativeMenu>
+                 </TrayIcon.Menu>
+             </TrayIcon>
+         </TrayIcons>
+     </TrayIcon.Icons>
+
+    <Application.Styles>
+        <FluentTheme />
+    </Application.Styles>
+</Application>

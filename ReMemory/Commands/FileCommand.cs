@@ -1,0 +1,41 @@
+using System.Diagnostics;
+
+namespace ReMemory.Commands;
+
+public class FileCommand : RMCommand
+{
+    public string Path { get; set; }
+    
+    public override void Execute(IRMCommandExecutionContext context)
+    { 
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = Path,
+                UseShellExecute = true
+            };
+
+            Process.Start(psi);
+        }
+        catch (Exception ex)
+        {
+            context.NotifyError(ex.Message);
+        }
+    }
+
+    public static FileCommand CreateDefault(string name, string path, string[]? tags = null)
+    {
+        tags ??= [];
+        
+        return new FileCommand()
+        {
+            Name=name, 
+            Description = $"Open '{name}'", 
+            Action = "Open", 
+            Path = path, 
+            Tags = tags
+        };
+    }
+
+}

@@ -1,0 +1,20 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <Style Selector="Border.window">
+        <Setter Property="CornerRadius" Value="{StaticResource WindowCornerRadius}" />
+        <Setter Property="Padding" Value="{StaticResource WindowPadding}" />
+        <Setter Property="Background" Value="{DynamicResource ThemeBackgroundBrush}" />
+    </Style>
+    
+    <Style Selector="Border.cm">
+        <Setter Property="Padding" Value="6" />
+    </Style>
+    <Style Selector="TextBlock.cm_name">
+        <Setter Property="FontWeight" Value="Bold"></Setter>
+    </Style>
+    <Style Selector="TextBlock.cm_description">
+        <Setter Property="Opacity" Value="0.8"></Setter>
+    </Style>
+    
+</Styles>

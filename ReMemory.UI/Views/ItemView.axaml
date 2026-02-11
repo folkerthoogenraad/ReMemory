@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ReMemory.UI.ViewModels"
+             x:DataType="vm:ItemViewModel"
+             mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="70"
+             x:Class="ReMemory.UI.Views.ItemView">
+    
+    <Design.DataContext>
+        <vm:ItemViewModel/>
+    </Design.DataContext>
+    
+    <Border Classes="cm">
+        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+            <Border Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <PathIcon Width="16" Height="16" Data="{Binding Icon}" />
+            </Border>
+            <Border Grid.Column="1" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Classes="cm_name" Text="{Binding Command.Name}" />
+                    <TextBlock Classes="cm_description" Text="{Binding Command.Description}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>
