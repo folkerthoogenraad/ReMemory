@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Avalonia.Collections;
 using CommunityToolkit.Mvvm.Input;
 using ReMemory.Commands;
+using ReMemory.Query;
 using ReMemory.UI.Models;
 
 namespace ReMemory.UI.ViewModels;
@@ -79,10 +80,21 @@ public partial class SearchViewModel : ViewModelBase
     {
         var selected = SelectedItem;
         
+        var query = ReMemoryQuery.Parse(Query);
+        
         var filtered = string.IsNullOrWhiteSpace(Query)
             ? _allItems
             : _allItems.Where(x =>
-                x.Command.Matches(Query));
+                x.Command.Matches(Query))
+                .ToList();
+
+        if (_application != null)
+        {
+            foreach (var provider in _application.CommandProviders)
+            {
+                filtered.AddRange(provider.GetCommands(query).Select(x => new ItemViewModel(x)));
+            }
+        }
 
         Items = filtered.ToArray();
 

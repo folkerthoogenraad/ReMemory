@@ -9,14 +9,14 @@ public class ItemViewModel : ViewModelBase
 {
     public Geometry? Icon { get; set; }
     
-    public RMCommand Command { get; set; }
+    public ReMemoryCommand Command { get; set; }
 
     public ItemViewModel():
         this(new DummyCommand())
     {
     }
     
-    public ItemViewModel(RMCommand command)
+    public ItemViewModel(ReMemoryCommand command)
     {
         Command = command;
         

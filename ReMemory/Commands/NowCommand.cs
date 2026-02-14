@@ -1,6 +1,6 @@
 namespace ReMemory.Commands;
 
-public class NowCommand : RMCommand
+public class NowCommand : ReMemoryCommand
 {
     public override async Task ExecuteAsync(IRMCommandExecutionContext context)
     {

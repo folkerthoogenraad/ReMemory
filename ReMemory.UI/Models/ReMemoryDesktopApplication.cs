@@ -16,9 +16,11 @@ public class ReMemoryDesktopApplication
     private readonly Window _window;
     private readonly ReMemoryGlobalInput _input;
     
-    private List<RMCommand> _commands;
+    private List<ReMemoryCommand> _commands;
+    private List<ICommandProvider> _commandProviders;
     
-    public IReadOnlyList<RMCommand> Commands => _commands;
+    public IReadOnlyList<ICommandProvider> CommandProviders => _commandProviders;
+    public IReadOnlyList<ReMemoryCommand> Commands => _commands;
     public Window MainWindow => _window;
     
     public ReMemoryDesktopApplication(Window window)
@@ -31,6 +33,10 @@ public class ReMemoryDesktopApplication
         {
             await ShowAndActivateWindowAsync();
         });
+        
+        _commandProviders = [
+            new MathCommandProvider()
+        ];
         
         _commands = [
             OpenInBrowserCommand.CreateDefault("Google Keep", "https://keep.google.com/").SetIcon("icon_terminal"),
@@ -58,7 +64,7 @@ public class ReMemoryDesktopApplication
         }
     }
 
-    public async Task Execute(RMCommand command)
+    public async Task Execute(ReMemoryCommand command)
     {
         var context = new DesktopCommandExecutionContext(this);
         

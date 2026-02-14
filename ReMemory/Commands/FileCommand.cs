@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace ReMemory.Commands;
 
-public class FileCommand : RMCommand
+public class FileCommand : ReMemoryCommand
 {
     public string Path { get; set; }
     

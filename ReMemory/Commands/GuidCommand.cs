@@ -1,6 +1,6 @@
 namespace ReMemory.Commands;
 
-public class GuidCommand : RMCommand
+public class GuidCommand : ReMemoryCommand
 {
     public Guid Guid { get; set; }
     public bool AutoGenerate { get; set; }

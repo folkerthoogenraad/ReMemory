@@ -1,6 +1,6 @@
 namespace ReMemory;
 
-public abstract class RMCommand
+public abstract class ReMemoryCommand
 {
     
     public string Name { get; set; }
@@ -23,7 +23,7 @@ public abstract class RMCommand
     {
     }
 
-    public RMCommand SetIcon(string icon)
+    public ReMemoryCommand SetIcon(string icon)
     {
         Icon = icon;
         

@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace ReMemory.Commands;
 
-public class OpenInBrowserCommand : RMCommand
+public class OpenInBrowserCommand : ReMemoryCommand
 {
     public string Url { get; set; }
     

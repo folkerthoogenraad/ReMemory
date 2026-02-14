@@ -1,6 +1,6 @@
 namespace ReMemory.Commands;
 
-public class DummyCommand : RMCommand
+public class DummyCommand : ReMemoryCommand
 {
     public DummyCommand()
     {
