@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using ReMemory.UI.Models;
 
@@ -5,7 +6,7 @@ namespace ReMemory.UI.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-    private ReMemoryDesktopApplication _application;
+    private ReMemoryDesktopApplication? _application;
     
     public SearchViewModel Search { get; set; }
 
@@ -21,8 +22,10 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void MinimizeApplication()
+    private async Task MinimizeApplication()
     {
-        _application.HideWindow();
+        if(_application == null) return;
+        
+        await _application.HideWindowAsync();
     }
 }

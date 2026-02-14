@@ -16,7 +16,7 @@
         TransparencyLevelHint="Transparent"
         ShowInTaskbar="False"
         Title="ReMemory.UI"
-        PointerPressed="InputElement_OnPointerPressed">
+        PointerPressed="OnPointerPressed">
     
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,

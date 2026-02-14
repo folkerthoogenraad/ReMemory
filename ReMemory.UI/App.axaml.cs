@@ -19,7 +19,7 @@ public partial class App : Application
 {
     private Window? _mainWindow;
     private ReMemoryDesktopApplication? _application;
-    private ReMemoryKeyboardShortcuts? _shortcuts;
+    private ReMemoryGlobalInput? _shortcuts;
     
     public override void Initialize()
     {
@@ -41,7 +41,6 @@ public partial class App : Application
             };
             
             _application = new ReMemoryDesktopApplication(_mainWindow);
-            _shortcuts = new ReMemoryKeyboardShortcuts(_application);
             
             _mainWindow.DataContext = new MainWindowViewModel(_application);
             
@@ -75,9 +74,11 @@ public partial class App : Application
         }
     }
     
-    private void OnTrayOpenClicked(object? sender, EventArgs e)
+    private async void OnTrayOpenClicked(object? sender, EventArgs e)
     {
-        _application?.ShowAndActivateWindow();
+        if(_application == null) return;
+        
+        await _application.ShowAndActivateWindowAsync();
     }
 
     private void OnTrayExitClicked(object? sender, EventArgs e)

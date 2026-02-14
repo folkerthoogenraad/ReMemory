@@ -7,5 +7,5 @@ public interface IRMCommandExecutionContext
     public void NotifyError(string message);
     public void NotifyInfo(string message);
     
-    public void CopyText(string text);
+    public Task CopyTextAsync(string text);
 }

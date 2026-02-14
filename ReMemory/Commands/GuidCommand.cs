@@ -10,9 +10,9 @@ public class GuidCommand : RMCommand
         Icon = "";
     }
     
-    public override void Execute(IRMCommandExecutionContext context)
+    public override async Task ExecuteAsync(IRMCommandExecutionContext context)
     {
-        context.CopyText(Guid.ToString());
+        await context.CopyTextAsync(Guid.ToString());
     }
 
     public override void Refresh()

@@ -2,9 +2,9 @@ namespace ReMemory.Commands;
 
 public class NowCommand : RMCommand
 {
-    public override void Execute(IRMCommandExecutionContext context)
+    public override async Task ExecuteAsync(IRMCommandExecutionContext context)
     {
-        context.CopyText(DateTime.UtcNow.ToString("o"));
+        await context.CopyTextAsync(DateTime.UtcNow.ToString("o"));
     }
 
     public override void Refresh()

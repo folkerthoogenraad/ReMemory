@@ -16,11 +16,11 @@ public partial class SearchView : UserControl
         AttachedToVisualTree += OnAttachedToVisualTree;
     }
     
-    private void OnKeyDown(object? sender, KeyEventArgs e)
+    private async void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter && DataContext is SearchViewModel model)
         {
-            model.ExecuteSelectedCommand();
+            await model.ExecuteSelectedCommand();
         }
         
         if (SearchBox.IsFocused)
@@ -97,5 +97,13 @@ public partial class SearchView : UserControl
             SearchBox?.Focus();
             SearchBox?.SelectAll();
         }, DispatcherPriority.Input);
+    }
+
+    private async void ListBox_OnDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (DataContext is SearchViewModel model)
+        {
+            await model.ExecuteSelectedCommand();
+        }
     }
 }

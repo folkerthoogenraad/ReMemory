@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Avalonia.Input.Platform;
+using Avalonia.Threading;
 
 namespace ReMemory.UI.Models;
 
@@ -22,7 +23,7 @@ public class DesktopCommandExecutionContext(ReMemoryDesktopApplication app) : IR
         
     }
 
-    public void CopyText(string text)
+    public async Task CopyTextAsync(string text)
     {
         var clipboard = app.MainWindow.Clipboard;
 
@@ -31,8 +32,17 @@ public class DesktopCommandExecutionContext(ReMemoryDesktopApplication app) : IR
             NotifyError("No clipboard configured.");
             return;
         }
-        
-        // TODO asyncify all this stuff
-        Task.Run(async () => await clipboard.SetTextAsync(text));
+
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            await clipboard.SetTextAsync(text);
+        }
+        else
+        {
+            await Dispatcher.UIThread.InvokeAsync(async () =>
+            {
+                await clipboard.SetTextAsync(text);
+            });
+        }
     }
 }

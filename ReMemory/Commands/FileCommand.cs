@@ -6,7 +6,7 @@ public class FileCommand : RMCommand
 {
     public string Path { get; set; }
     
-    public override void Execute(IRMCommandExecutionContext context)
+    public override Task ExecuteAsync(IRMCommandExecutionContext context)
     { 
         try
         {
@@ -22,6 +22,8 @@ public class FileCommand : RMCommand
         {
             context.NotifyError(ex.Message);
         }
+        
+        return Task.CompletedTask;
     }
 
     public static FileCommand CreateDefault(string name, string path, string[]? tags = null)

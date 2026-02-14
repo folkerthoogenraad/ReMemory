@@ -12,7 +12,7 @@ public abstract class RMCommand
     
     public string[] Tags { get; set; }
 
-    public abstract void Execute(IRMCommandExecutionContext context);
+    public abstract Task ExecuteAsync(IRMCommandExecutionContext context);
 
     public bool Matches(string query)
     {

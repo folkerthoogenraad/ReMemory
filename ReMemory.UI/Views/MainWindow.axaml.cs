@@ -22,7 +22,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void InputElement_OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {    
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {

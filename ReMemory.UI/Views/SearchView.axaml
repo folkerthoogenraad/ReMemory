@@ -32,7 +32,10 @@
         
         <ListBox 
             Grid.Row="1"
-            x:Name="ListBox" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}">
+            x:Name="ListBox" 
+            ItemsSource="{Binding Items}" 
+            SelectedItem="{Binding SelectedItem}"
+            DoubleTapped="ListBox_OnDoubleTapped">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <views:ItemView />

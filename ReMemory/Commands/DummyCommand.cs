@@ -11,7 +11,8 @@ public class DummyCommand : RMCommand
         Action = "Copy";
     }
 
-    public override void Execute(IRMCommandExecutionContext context)
+    public override Task ExecuteAsync(IRMCommandExecutionContext context)
     {
+        return Task.CompletedTask;
     }
 }

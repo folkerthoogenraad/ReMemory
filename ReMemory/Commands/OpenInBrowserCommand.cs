@@ -6,7 +6,7 @@ public class OpenInBrowserCommand : RMCommand
 {
     public string Url { get; set; }
     
-    public override void Execute(IRMCommandExecutionContext context)
+    public override Task ExecuteAsync(IRMCommandExecutionContext context)
     { 
         try
         {
@@ -22,6 +22,8 @@ public class OpenInBrowserCommand : RMCommand
         {
             context.NotifyError(ex.Message);
         }
+        
+        return Task.CompletedTask;
     }
 
     public static OpenInBrowserCommand CreateDefault(string name, string url, string[]? tags = null)

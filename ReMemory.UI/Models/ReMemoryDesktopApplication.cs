@@ -1,14 +1,20 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Platform;
+using Avalonia.Threading;
 using ReMemory.Commands;
+using ReMemory.UI.Models.Settings;
 
 namespace ReMemory.UI.Models;
 
 public class ReMemoryDesktopApplication
 {
     private readonly Window _window;
+    private readonly ReMemoryGlobalInput _input;
     
     private List<RMCommand> _commands;
     
@@ -18,6 +24,13 @@ public class ReMemoryDesktopApplication
     public ReMemoryDesktopApplication(Window window)
     {
         _window = window;
+     
+        _input = new ReMemoryGlobalInput();
+        
+        _input.RegisterKeyboardShortcut(ReMemoryApplicationConfiguration.KeyboardShortcutOpen, async () =>
+        {
+            await ShowAndActivateWindowAsync();
+        });
         
         _commands = [
             OpenInBrowserCommand.CreateDefault("Google Keep", "https://keep.google.com/").SetIcon("icon_terminal"),
@@ -45,44 +58,111 @@ public class ReMemoryDesktopApplication
         }
     }
 
-    public void Execute(RMCommand command)
+    public async Task Execute(RMCommand command)
     {
         var context = new DesktopCommandExecutionContext(this);
         
-        command.Execute(context);
+        await command.ExecuteAsync(context);
 
         if (!context.KeepOpen)
         {
-            HideWindow();
+            await HideWindowAsync();
         }
     }
 
-    public void HideWindow()
+    public async Task HideWindowAsync()
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            HideWindowInternal();
+        }
+        else
+        {
+            await Dispatcher.UIThread.InvokeAsync(HideWindowInternal);
+        }
+        
+        
+    }
+    
+    public async Task ShowAndActivateWindowAsync()
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            ShowAndActivateWindowInternal();
+        }
+        else
+        {
+            await Dispatcher.UIThread.InvokeAsync(ShowAndActivateWindowInternal);
+        }
+    }
+
+    private void HideWindowInternal()
     {
         _window.Hide();
     }
-    
-    public void ShowAndActivateWindow()
+
+    private void ShowAndActivateWindowInternal()
     {
-        // var screen = _window.Screens.Primary;
-        //
-        // if (screen != null)
-        // {
-        //     var workingArea = screen.WorkingArea;
-        //     
-        //     _window.Position = new PixelPoint(
-        //         workingArea.X + (workingArea.Width - (int)_window.ClientSize.Width) / 2,
-        //         workingArea.Y + (workingArea.Height - (int)_window.ClientSize.Height) / 2
-        //     );
-        // }
+        var screen = GetScreenForWindowActivation();
+        var position = GetWindowPositionForActivation(screen);
         
-        foreach (var command in _commands)
-        {
-            command.Refresh();
-        }
+        _window.Position = position;
         
         _window.Show();
         _window.Activate();
+    }
 
+    private PixelPoint GetWindowPositionForActivation(Screen? screen)
+    {
+        var safeMargin = new PixelPoint(32, 32);
+        
+        // Fallback.
+        if(screen == null) return safeMargin;
+
+        var screenBounds = screen.Bounds;
+        var windowSize = _window.ClientSize;
+        
+        var config = ReMemoryApplicationConfiguration.WindowOpenLocation;
+
+        if (config == ReMemoryWindowOpenLocation.Center)
+        {
+            return screenBounds.Center - new PixelPoint((int)windowSize.Width / 2, (int)windowSize.Height / 2);
+        }
+        
+        if (config == ReMemoryWindowOpenLocation.NearCursor)
+        {
+            int x = (int)_input.MousePosition.X + 1;
+            int y = (int)_input.MousePosition.Y + 1;
+            
+            if(x < screenBounds.X + safeMargin.X) x = screenBounds.X + safeMargin.X;
+            if(y < screenBounds.Y + safeMargin.Y) y = screenBounds.Y + safeMargin.Y;
+            
+            if(x > screenBounds.Right - (int)windowSize.Width - safeMargin.X) x = screenBounds.Right - (int)windowSize.Width - safeMargin.X;
+            if(y > screenBounds.Bottom - (int)windowSize.Height - safeMargin.Y) y = screenBounds.Bottom - (int)windowSize.Height - safeMargin.Y;
+            
+            return new PixelPoint(x, y);
+        }
+        
+        // Fallback: top left!
+        return screenBounds.TopLeft + safeMargin;
+    }
+
+    private Screen? GetScreenForWindowActivation()
+    {
+        var config = ReMemoryApplicationConfiguration.WindowOpenScreen;
+
+        if (config == ReMemoryWindowOpenScreen.Active)
+        {
+            var position = new PixelPoint((int)_input.MousePosition.X, (int)_input.MousePosition.Y);
+            var screen = _window.Screens.ScreenFromPoint(position);
+            
+            return screen;
+        }
+        
+        int index = (int)config - 1;
+            
+        if(index >= _window.Screens.ScreenCount) return _window.Screens.Primary;
+            
+        return _window.Screens.All[index];
     }
 }

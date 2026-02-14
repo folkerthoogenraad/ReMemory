@@ -2,6 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <CornerRadius x:Key="WindowCornerRadius">10</CornerRadius>
     <Thickness x:Key="WindowPadding">10</Thickness>
+    
+    <FontFamily x:Key="OpenSans">avares://Assets/Fonts/OpenSans.ttf</FontFamily>
              
     <ResourceDictionary.ThemeDictionaries>
         <!-- Light theme -->

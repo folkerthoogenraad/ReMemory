@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Reflection.Metadata.Ecma335;
+using System.Threading.Tasks;
 using Avalonia.Collections;
 using CommunityToolkit.Mvvm.Input;
 using ReMemory.Commands;
@@ -13,8 +14,8 @@ namespace ReMemory.UI.ViewModels;
 
 public partial class SearchViewModel : ViewModelBase
 {
+    private readonly ReMemoryDesktopApplication? _application;
     private readonly List<ItemViewModel> _allItems;
-    private readonly ReMemoryDesktopApplication _app;
 
     public string Query
     {
@@ -65,11 +66,11 @@ public partial class SearchViewModel : ViewModelBase
         UpdateFilter();
     } 
     
-    public SearchViewModel(ReMemoryDesktopApplication app)
+    public SearchViewModel(ReMemoryDesktopApplication application)
     {
-        _app = app;
+        _application = application;
         
-        _allItems = app.Commands.Select(command => new ItemViewModel(command)).ToList();
+        _allItems = application.Commands.Select(command => new ItemViewModel(command)).ToList();
 
         UpdateFilter();
     }
@@ -96,16 +97,19 @@ public partial class SearchViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void MinimizeWindow()
+    private async Task MinimizeWindow()
     {
-        _app.HideWindow();
+        if(_application == null) return;
+        
+        await _application.HideWindowAsync();
     }
 
-    public void ExecuteSelectedCommand()
+    public async Task ExecuteSelectedCommand()
     {
         if(SelectedItem == null) return;
+        if(_application == null) return;
         
-        _app.Execute(SelectedItem.Command);
+        await _application.Execute(SelectedItem.Command);
         
         Query = "";
     }
