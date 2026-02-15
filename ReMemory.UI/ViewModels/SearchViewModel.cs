@@ -13,12 +13,12 @@ using ReMemory.UI.Models;
 
 namespace ReMemory.UI.ViewModels;
 
-public partial class SearchViewModel : ViewModelBase
+public partial class SearchViewModel : ViewModelBase, IDisposable
 {
     private readonly ReMemoryDesktopApplication? _application;
     private readonly List<ItemViewModel> _allItems;
 
-    public string Query
+    public int CaretIndex
     {
         get;
         set
@@ -26,6 +26,34 @@ public partial class SearchViewModel : ViewModelBase
             if(field == value) return;
             
             field = value;
+            
+            if (_application != null)
+            {
+                _application.PrimaryCaretIndex = value;
+            }
+            
+            OnPropertyChanged();
+            UpdateFilter();
+        }
+    } = 0;
+    
+    public string Query
+    {
+        get;
+        set
+        {
+            if(field == value) return;
+            
+            // This thing has a super strange two way binding with the application query. Not sure if we want to do it
+            // this way tbh.
+            // TODO: Make this binding better.
+            
+            field = value;
+
+            if (_application != null)
+            {
+                _application.Query = value;
+            }
             
             OnPropertyChanged();
             UpdateFilter();
@@ -55,7 +83,7 @@ public partial class SearchViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
-
+    
     public SearchViewModel()
     {
         _allItems = [
@@ -72,8 +100,18 @@ public partial class SearchViewModel : ViewModelBase
         _application = application;
         
         _allItems = application.Commands.Select(command => new ItemViewModel(command)).ToList();
+        
+        _application.QueryChanged += ApplicationOnQueryChanged;
 
         UpdateFilter();
+    }
+
+    private void ApplicationOnQueryChanged(string query)
+    {
+        if(_application == null) return;
+        
+        Query = _application.Query;
+        CaretIndex = _application.PrimaryCaretIndex;
     }
 
     private void UpdateFilter()
@@ -81,11 +119,15 @@ public partial class SearchViewModel : ViewModelBase
         var selected = SelectedItem;
         
         var query = ReMemoryQuery.Parse(Query);
+        query.PrimaryCaretPosition = CaretIndex;
+        
+        // Console.WriteLine($"query.PrimaryCarretPosition: {query.PrimaryCaretPosition}");
+        // Console.WriteLine($"The primary token is then: {query.PrimaryToken}");
         
         var filtered = string.IsNullOrWhiteSpace(Query)
             ? _allItems
             : _allItems.Where(x =>
-                x.Command.Matches(Query))
+                x.Command.Matches(query))
                 .ToList();
 
         if (_application != null)
@@ -121,8 +163,16 @@ public partial class SearchViewModel : ViewModelBase
         if(SelectedItem == null) return;
         if(_application == null) return;
         
-        await _application.Execute(SelectedItem.Command);
+        // Console.WriteLine($"query.PrimaryCarretPosition: {_application.ParsedQuery.PrimaryCaretPosition}");
+        // Console.WriteLine($"The primary token is then: {_application.ParsedQuery.PrimaryToken}");
         
-        Query = "";
+        await _application.Execute(SelectedItem.Command);
+    }
+
+    public void Dispose()
+    {
+        if(_application == null) return;
+        
+        _application.QueryChanged -= ApplicationOnQueryChanged;
     }
 }

@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using ReMemory.UI.ViewModels;
+using ReMemory.UI.Views;
 
 namespace ReMemory.UI;
 
@@ -18,7 +19,7 @@ public class ViewLocator : IDataTemplate
     {
         if (param is null)
             return null;
-
+        
         var name = param.GetType().FullName!.Replace("ViewModel", "View", StringComparison.Ordinal);
         var type = Type.GetType(name);
 

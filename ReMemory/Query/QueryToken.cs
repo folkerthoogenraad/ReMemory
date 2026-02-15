@@ -1,3 +1,5 @@
 namespace ReMemory.Query;
 
-public record QueryToken(QueryTokenKind Kind, string Value, int Position);
+public record QueryToken(QueryTokenKind Type, string Value, int StartIndex, int EndIndex)
+{
+}

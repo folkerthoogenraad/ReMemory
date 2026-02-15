@@ -13,131 +13,136 @@ public class QueryLexer
         _position = 0;
     }
 
-    private bool HasCharacter() => _position < _query.Length;
+    private bool HasCurrent() => _position < _query.Length;
 
     private bool HasNextCharacter() => _position + 1 < _query.Length;
 
-    private char CurrentCharacter() => _query[_position];
+    private char Current() => _query[_position];
 
-    private char NextCharacter() => _query[_position + 1];
+    private char LookAheadCharacter(int amount = 1) => _query[_position + amount];
 
-    private void Advance() => _position++;
+    private void Next() => _position++;
 
     public IReadOnlyList<QueryToken> Tokenize()
     {
         var tokens = new List<QueryToken>();
         QueryToken token;
 
-        while ((token = Next()).Kind != QueryTokenKind.Unknown || HasCharacter())
+        while ((token = NextToken()).Type != QueryTokenKind.Unknown || HasCurrent())
+        {
+            Console.WriteLine(token);
+            
             tokens.Add(token);
+        }
 
         return tokens;
     }
 
-    public QueryToken Next()
+    public QueryToken NextToken()
     {
         // Skip whitespace
-        while (HasCharacter() && char.IsWhiteSpace(CurrentCharacter()))
-            Advance();
+        while (HasCurrent() && char.IsWhiteSpace(Current()))
+            Next();
 
-        if (!HasCharacter())
-            return new QueryToken(QueryTokenKind.Unknown, "", _position);
+        if (!HasCurrent())
+            return new QueryToken(QueryTokenKind.Unknown, "", _position, _position);
 
-        var c = CurrentCharacter();
-
+        var c = Current();
+        var start = _position;
+        
         // Tag: #word
-        if (c == '#' && HasNextCharacter() && IsWordChar(NextCharacter()))
+        if (c == '#')
         {
-            var start = _position;
-            Advance();
-            var value = ConsumeWord();
-            return new QueryToken(QueryTokenKind.Tag, value, start);
+            Next();
+
+            if (HasCurrent() && IsCharacter(Current()))
+            {
+                var value = NextWord();
+                
+                return new QueryToken(QueryTokenKind.Tag, value, start, _position);
+            }
+            
+            return new QueryToken(QueryTokenKind.Tag, "", start, _position);
         }
 
         // Variable: $word
-        if (c == '$' && HasNextCharacter() && IsWordChar(NextCharacter()))
+        if (c == '$' && HasNextCharacter() && IsCharacter(LookAheadCharacter()))
         {
-            var start = _position;
-            Advance();
-            var value = ConsumeWord();
-            return new QueryToken(QueryTokenKind.Variable, value, start);
+            Next();
+            var value = NextWord();
+            return new QueryToken(QueryTokenKind.Variable, value, start, _position);
         }
 
         // Negative number: '-' followed by a digit
-        if (c == '-' && HasNextCharacter() && char.IsAsciiDigit(NextCharacter()))
+        if (c == '-' && HasNextCharacter() && IsDigit(LookAheadCharacter()))
         {
-            var start = _position;
-            Advance();
-            var value = "-" + ConsumeNumber();
-            return new QueryToken(QueryTokenKind.Number, value, start);
+            Next();
+            var value = "-" + NextNumber();
+            return new QueryToken(QueryTokenKind.Number, value, start, _position);
         }
 
         // Number
-        if (char.IsAsciiDigit(c))
+        if (IsDigit(c))
         {
-            var start = _position;
-            var value = ConsumeNumber();
-            return new QueryToken(QueryTokenKind.Number, value, start);
+            var value = NextNumber();
+            return new QueryToken(QueryTokenKind.Number, value, start, _position);
         }
 
         // Quoted string
         if (c == '"')
         {
-            var start = _position;
-            Advance();
+            Next();
             var value = ConsumeString();
-            return new QueryToken(QueryTokenKind.String, value, start);
+            return new QueryToken(QueryTokenKind.String, value, start, _position);
         }
 
         // Operators
-        if (c == '+') { var start = _position; Advance(); return new QueryToken(QueryTokenKind.OperatorAdd, "+", start); }
-        if (c == '-') { var start = _position; Advance(); return new QueryToken(QueryTokenKind.OperatorSubtract, "-", start); }
-        if (c == '*') { var start = _position; Advance(); return new QueryToken(QueryTokenKind.OperatorMultiply, "*", start); }
-        if (c == '/') { var start = _position; Advance(); return new QueryToken(QueryTokenKind.OperatorDivide, "/", start); }
-        if (c == '%') { var start = _position; Advance(); return new QueryToken(QueryTokenKind.OperatorModulo, "%", start); }
-        if (c == '(') { var start = _position; Advance(); return new QueryToken(QueryTokenKind.BracketOpen, "(", start); }
-        if (c == ')') { var start = _position; Advance(); return new QueryToken(QueryTokenKind.BracketClose, ")", start); }
-        if (c == ',') { var start = _position; Advance(); return new QueryToken(QueryTokenKind.Comma, ",", start); }
+        if (c == '+') { Next(); return new QueryToken(QueryTokenKind.OperatorAdd, "+", start, _position); }
+        if (c == '-') { Next(); return new QueryToken(QueryTokenKind.OperatorSubtract, "-", start, _position); }
+        if (c == '*') { Next(); return new QueryToken(QueryTokenKind.OperatorMultiply, "*", start, _position); }
+        if (c == '/') { Next(); return new QueryToken(QueryTokenKind.OperatorDivide, "/", start, _position); }
+        if (c == '%') { Next(); return new QueryToken(QueryTokenKind.OperatorModulo, "%", start, _position); }
+        if (c == '(') { Next(); return new QueryToken(QueryTokenKind.BracketOpen, "(", start, _position); }
+        if (c == ')') { Next(); return new QueryToken(QueryTokenKind.BracketClose, ")", start, _position); }
+        if (c == ',') { Next(); return new QueryToken(QueryTokenKind.Comma, ",", start, _position); }
 
         // Identifier (word chars)
-        if (IsWordChar(c))
+        if (IsCharacter(c))
         {
-            var start = _position;
-            var value = ConsumeWord();
-            return new QueryToken(QueryTokenKind.Identifier, value, start);
+            var value = NextWord();
+            return new QueryToken(QueryTokenKind.Identifier, value, start, _position);
         }
 
         // Unknown character
         {
-            var start = _position;
-            Advance();
-            return new QueryToken(QueryTokenKind.Unknown, c.ToString(), start);
+            Next();
+            return new QueryToken(QueryTokenKind.Unknown, c.ToString(), start, _position);
         }
     }
 
-    private string ConsumeWord()
+    private string NextWord()
     {
         var start = _position;
-        while (HasCharacter() && IsWordChar(CurrentCharacter()))
-            Advance();
+        while (HasCurrent() && IsCharacter(Current()))
+            Next();
         return _query[start.._position];
     }
 
-    private string ConsumeNumber()
+    private string NextNumber()
     {
         var start = _position;
         var hasDot = false;
 
-        while (HasCharacter())
+        while (HasCurrent())
         {
-            if (char.IsAsciiDigit(CurrentCharacter()))
+            if (char.IsAsciiDigit(Current()))
             {
-                Advance();
+                Next();
             }
-            else if (CurrentCharacter() == '.' && !hasDot && HasNextCharacter() && char.IsAsciiDigit(NextCharacter()))
+            else if (Current() == '.' && !hasDot && HasNextCharacter() && char.IsAsciiDigit(LookAheadCharacter()))
             {
                 hasDot = true;
-                Advance();
+                Next();
             }
             else
             {
@@ -152,35 +157,35 @@ public class QueryLexer
     {
         var sb = new StringBuilder();
 
-        while (HasCharacter())
+        while (HasCurrent())
         {
-            var c = CurrentCharacter();
+            var c = Current();
 
             if (c == '\\' && HasNextCharacter())
             {
-                var next = NextCharacter();
+                var next = LookAheadCharacter();
                 if (next is '"' or '\\')
                 {
                     sb.Append(next);
-                    Advance();
-                    Advance();
+                    Next();
+                    Next();
                     continue;
                 }
             }
 
             if (c == '"')
             {
-                Advance();
+                Next();
                 return sb.ToString();
             }
 
             sb.Append(c);
-            Advance();
+            Next();
         }
 
-        // Unterminated string — return what we have (lenient)
         return sb.ToString();
     }
 
-    private static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c == '_';
+    private static bool IsCharacter(char c) => char.IsLetterOrDigit(c) || c == '_';
+    private static bool IsDigit(char c) => char.IsAsciiDigit(c);
 }

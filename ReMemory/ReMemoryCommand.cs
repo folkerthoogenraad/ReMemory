@@ -1,3 +1,6 @@
+using ReMemory.Commands;
+using ReMemory.Query;
+
 namespace ReMemory;
 
 public abstract class ReMemoryCommand
@@ -14,9 +17,24 @@ public abstract class ReMemoryCommand
 
     public abstract Task ExecuteAsync(IRMCommandExecutionContext context);
 
-    public bool Matches(string query)
+    public bool Matches(ReMemoryQuery query)
     {
-        return Name.Contains(query, StringComparison.InvariantCultureIgnoreCase);
+        foreach (var token in query.Tokens)
+        {
+            if (token.Type == QueryTokenKind.Tag)
+            {
+                if(!Tags.Contains(token.Value)) return false;
+            }
+            else
+            {
+                if(!Name.Contains(token.Value, StringComparison.InvariantCultureIgnoreCase))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     public virtual void Refresh()
@@ -29,4 +47,11 @@ public abstract class ReMemoryCommand
         
         return this;
     }
+    public ReMemoryCommand SetTags(string[] tags)
+    {
+        Tags = tags;
+        
+        return this;
+    }
+
 }

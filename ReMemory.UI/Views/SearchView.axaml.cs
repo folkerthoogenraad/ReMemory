@@ -1,6 +1,8 @@
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using ReMemory.UI.ViewModels;
@@ -14,13 +16,25 @@ public partial class SearchView : UserControl
         InitializeComponent();
         
         AttachedToVisualTree += OnAttachedToVisualTree;
+        
+        // To get text input events, otherwise they are handled by the textbox.
+        SearchBox.AddHandler(
+                InputElement.TextInputEvent,
+                SearchBox_OnTextInput,
+                RoutingStrategies.Tunnel);
     }
     
     private async void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter && DataContext is SearchViewModel model)
+        if (DataContext is SearchViewModel model)
         {
-            await model.ExecuteSelectedCommand();
+            if (e.Key == Key.Enter)
+            {
+                await model.ExecuteSelectedCommand();
+            }
+            
+            // TODO:" this should be automatically bound
+            model.CaretIndex = SearchBox.CaretIndex;
         }
         
         if (SearchBox.IsFocused)
@@ -41,6 +55,8 @@ public partial class SearchView : UserControl
     
     private void OnSearchKeyDown(object? sender, KeyEventArgs e)
     {
+        Console.WriteLine("Symbol:" + e.KeySymbol);
+        
         if (!SearchBox.IsFocused)
             return;
 
@@ -105,5 +121,20 @@ public partial class SearchView : UserControl
         {
             await model.ExecuteSelectedCommand();
         }
+    }
+
+    private void SearchBox_OnTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (DataContext is not SearchViewModel model)
+        {
+            return;
+        }
+        
+        model.CaretIndex = SearchBox.CaretIndex;
+    }
+
+    private void SearchBox_OnTextInput(object? sender, TextInputEventArgs e)
+    {
+        Console.WriteLine("Text:" + e.Text);
     }
 }

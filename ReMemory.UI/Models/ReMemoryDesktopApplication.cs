@@ -16,12 +16,59 @@ public class ReMemoryDesktopApplication
     private readonly Window _window;
     private readonly ReMemoryGlobalInput _input;
     
+    private ReMemoryQuery? _cachedQuery = null;
+    
     private List<ReMemoryCommand> _commands;
     private List<ICommandProvider> _commandProviders;
     
     public IReadOnlyList<ICommandProvider> CommandProviders => _commandProviders;
     public IReadOnlyList<ReMemoryCommand> Commands => _commands;
     public Window MainWindow => _window;
+
+    public int PrimaryCaretIndex
+    {
+        get;
+        set
+        {
+            if(field == value) return;
+            
+            field = value;
+            
+            _cachedQuery = null;
+            
+            QueryChanged?.Invoke(Query);
+
+        }
+    }
+    public string Query
+    {
+        get;
+        set
+        {
+            if(field == value) return;
+            
+            field = value;
+            
+            _cachedQuery = null;
+            
+            QueryChanged?.Invoke(field);
+        }
+    }
+
+    public ReMemoryQuery ParsedQuery
+    {
+        get
+        {
+            if(_cachedQuery != null) return _cachedQuery;
+               
+            _cachedQuery = ReMemoryQuery.Parse(Query);
+            _cachedQuery.PrimaryCaretPosition = PrimaryCaretIndex;
+            
+            return _cachedQuery;
+        }
+    }
+    
+    public event Action<string>? QueryChanged;
     
     public ReMemoryDesktopApplication(Window window)
     {
@@ -35,14 +82,17 @@ public class ReMemoryDesktopApplication
         });
         
         _commandProviders = [
-            new MathCommandProvider()
+            new MathCommandProvider(),
+            new TagProvider(),
         ];
         
         _commands = [
             OpenInBrowserCommand.CreateDefault("Google Keep", "https://keep.google.com/").SetIcon("icon_terminal"),
             OpenInBrowserCommand.CreateDefault("Google Keep (boodschappen)", "https://keep.google.com/#LIST/1VOmsFCsra8aStrVY6--pEsAYOBT4xsBHtOoDvTBjQ_0CWzw521MUd37zCaB31BXZ3pM"),
             OpenInBrowserCommand.CreateDefault("Azure Devops", "https://devops.azure.com/"),
-            OpenInBrowserCommand.CreateDefault("Azure Portal", "https://portal.azure.com/"),
+            OpenInBrowserCommand.CreateDefault("Azure Portal", "https://portal.azure.com/").SetTags(["azure", "portal"]),
+
+            OpenInBrowserCommand.CreateDefault("Azure Portal 2", "https://portal.azure.com/").SetTags(["azure", "something"]),
 
             OpenInBrowserCommand.CreateDefault("Home", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)).SetIcon("home_regular"),
             OpenInBrowserCommand.CreateDefault("Software", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + "/Software").SetIcon("folder_regular"),
@@ -73,6 +123,11 @@ public class ReMemoryDesktopApplication
         if (!context.KeepOpen)
         {
             await HideWindowAsync();
+        }
+        
+        if (!context.KeepQuery)
+        {
+            Query = "";
         }
     }
 

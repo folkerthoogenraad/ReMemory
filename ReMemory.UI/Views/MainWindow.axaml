@@ -24,8 +24,7 @@
         <vm:MainWindowViewModel/>
     </Design.DataContext>
     
-    <Border
-        Classes="window">
+    <Border Classes="window">
         <views:SearchView x:Name="SearchView" DataContext="{Binding Search}" />
     </Border>
 </Window>

@@ -28,7 +28,13 @@
     <Grid RowDefinitions="Auto, *">
         <TextBox 
             Grid.Row="0"
-            x:Name="SearchBox" Watermark="Search..." Text="{Binding Query}" KeyDown="OnSearchKeyDown"></TextBox>
+            x:Name="SearchBox" 
+            Watermark="Search..." 
+            Text="{Binding Query}" 
+            TextChanged="SearchBox_OnTextChanged" 
+            CaretIndex="{Binding CaretIndex}" 
+            KeyDown="OnSearchKeyDown"
+            TextInput="SearchBox_OnTextInput"></TextBox>
         
         <ListBox 
             Grid.Row="1"

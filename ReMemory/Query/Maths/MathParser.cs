@@ -99,9 +99,9 @@ public class MathParser
     {
         var left = ParseMultiplyDivide();
 
-        while (Current is { Kind: QueryTokenKind.OperatorAdd or QueryTokenKind.OperatorSubtract })
+        while (Current is { Type: QueryTokenKind.OperatorAdd or QueryTokenKind.OperatorSubtract })
         {
-            var op = Consume().Kind;
+            var op = Consume().Type;
             var right = ParseMultiplyDivide();
             left = new BinaryExpression(left, op, right);
         }
@@ -113,9 +113,9 @@ public class MathParser
     {
         var left = ParsePrimary();
 
-        while (Current is { Kind: QueryTokenKind.OperatorMultiply or QueryTokenKind.OperatorDivide or QueryTokenKind.OperatorModulo })
+        while (Current is { Type: QueryTokenKind.OperatorMultiply or QueryTokenKind.OperatorDivide or QueryTokenKind.OperatorModulo })
         {
-            var op = Consume().Kind;
+            var op = Consume().Type;
             var right = ParsePrimary();
             left = new BinaryExpression(left, op, right);
         }
@@ -127,7 +127,7 @@ public class MathParser
     {
         var token = Current ?? throw new InvalidOperationException("Unexpected end of expression");
 
-        switch (token.Kind)
+        switch (token.Type)
         {
             case QueryTokenKind.Number:
                 Consume();
@@ -139,20 +139,20 @@ public class MathParser
 
             case QueryTokenKind.Identifier:
                 Consume();
-                if (Current is { Kind: QueryTokenKind.BracketOpen })
+                if (Current is { Type: QueryTokenKind.BracketOpen })
                 {
                     Consume();
                     var args = new List<Expression>();
-                    if (Current is not { Kind: QueryTokenKind.BracketClose })
+                    if (Current is not { Type: QueryTokenKind.BracketClose })
                     {
                         args.Add(ParseAddSubtract());
-                        while (Current is { Kind: QueryTokenKind.Comma })
+                        while (Current is { Type: QueryTokenKind.Comma })
                         {
                             Consume();
                             args.Add(ParseAddSubtract());
                         }
                     }
-                    if (Current is not { Kind: QueryTokenKind.BracketClose })
+                    if (Current is not { Type: QueryTokenKind.BracketClose })
                         throw new InvalidOperationException("Expected closing bracket");
                     Consume();
                     return new FunctionCallExpression(token.Value, args.ToArray());
@@ -162,13 +162,13 @@ public class MathParser
             case QueryTokenKind.BracketOpen:
                 Consume();
                 var expr = ParseAddSubtract();
-                if (Current is not { Kind: QueryTokenKind.BracketClose })
+                if (Current is not { Type: QueryTokenKind.BracketClose })
                     throw new InvalidOperationException("Expected closing bracket");
                 Consume();
                 return new BracketExpression(expr);
 
             default:
-                throw new InvalidOperationException($"Unexpected token: {token.Kind}");
+                throw new InvalidOperationException($"Unexpected token: {token.Type}");
         }
     }
 }

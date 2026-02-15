@@ -16,6 +16,7 @@ This project has been made, for the most part, for me alone. This is my first re
 - [ ] Tags
 - [ ] Clicking items to execute commands too
 - [ ] Popup utilities to add additional context
+- [ ] Unicode symbols/characters lookup
 
 ### Settings
 - [ ] Configurable hotkeys
@@ -32,4 +33,3 @@ This project has been made, for the most part, for me alone. This is my first re
 
 ### Ideas
 - [ ] Integration with note taking apps, like obsidian
-
