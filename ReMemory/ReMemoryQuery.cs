@@ -1,8 +1,7 @@
-using System.Diagnostics.Tracing;
 using System.Text;
 using ReMemory.Query;
 
-namespace ReMemory.Commands;
+namespace ReMemory;
 
 public class ReMemoryQuery
 {
@@ -52,9 +51,9 @@ public class ReMemoryQuery
         
         return builder.ToString();
     }
-}
 
-public interface ICommandProvider
-{
-    public IEnumerable<ReMemoryCommand> GetCommands(ReMemoryQuery reMemoryQuery);
+    public bool HasTag(string tag)
+    {
+        return Tokens.Any(x => x.Type == QueryTokenKind.Tag && x.Value == tag);
+    }
 }

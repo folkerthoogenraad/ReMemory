@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using ReMemory.Commands;
+using ReMemory.Producers;
 using ReMemory.UI.Models.Settings;
 
 namespace ReMemory.UI.Models;
@@ -81,9 +82,27 @@ public class ReMemoryDesktopApplication
             await ShowAndActivateWindowAsync();
         });
         
+        // Basic setup for obsidian as notetaking provider
+        var notesOptions = new NoteProviderOptions()
+        {
+            RootDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Notes",
+            
+            Tag = "notes",
+            
+            UrlPathPattern = "obsidian://open?path={0}",
+            UrlEncodePathPattern = true,
+        };
+        
+        var snippetOptions = new SnippetProviderOptions()
+        {
+            RootDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Notes/Snippets",
+        };
+        
         _commandProviders = [
             new MathCommandProvider(),
             new TagProvider(),
+            new NotesProvider(notesOptions),
+            new SnippetProvider(snippetOptions),
         ];
         
         _commands = [

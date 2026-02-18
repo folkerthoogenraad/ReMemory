@@ -1,7 +1,6 @@
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using ReMemory.UI.Models;
-using ReMemory.UI.Views;
 
 namespace ReMemory.UI.ViewModels;
 

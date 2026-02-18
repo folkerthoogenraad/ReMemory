@@ -15,6 +15,11 @@ public abstract class ReMemoryCommand
     
     public string[] Tags { get; set; }
 
+    /// <summary>
+    /// Lower priority = better
+    /// </summary>
+    public int Priority { get; set; } = 0;
+
     public abstract Task ExecuteAsync(IRMCommandExecutionContext context);
 
     public bool Matches(ReMemoryQuery query)

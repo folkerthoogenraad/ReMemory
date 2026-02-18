@@ -1,8 +1,8 @@
 using System.Globalization;
-using ReMemory.Query;
+using ReMemory.Commands;
 using ReMemory.Query.Maths;
 
-namespace ReMemory.Commands;
+namespace ReMemory.Producers;
 
 public class MathCommandProvider : ICommandProvider, IMathContext
 {

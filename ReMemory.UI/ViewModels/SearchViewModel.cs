@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection.Metadata.Ecma335;
@@ -124,9 +125,7 @@ public partial class SearchViewModel : ViewModelBase, IDisposable
         // Console.WriteLine($"query.PrimaryCarretPosition: {query.PrimaryCaretPosition}");
         // Console.WriteLine($"The primary token is then: {query.PrimaryToken}");
         
-        var filtered = string.IsNullOrWhiteSpace(Query)
-            ? _allItems
-            : _allItems.Where(x =>
+        var filtered = _allItems.Where(x =>
                 x.Command.Matches(query))
                 .ToList();
 
@@ -134,11 +133,17 @@ public partial class SearchViewModel : ViewModelBase, IDisposable
         {
             foreach (var provider in _application.CommandProviders)
             {
+                var stopwatch = Stopwatch.StartNew();
+                
                 filtered.AddRange(provider.GetCommands(query).Select(x => new ItemViewModel(x)));
+                
+                stopwatch.Stop();
+                
+                Console.WriteLine($"{provider.GetType().FullName} => {stopwatch.Elapsed.TotalMilliseconds}ms");
             }
         }
 
-        Items = filtered.ToArray();
+        Items = filtered.OrderBy(x => x.Command.Priority).ThenBy(x => x.Command.Name).ToArray();
 
         if (Items.Contains(SelectedItem))
         {
